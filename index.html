@@ -46,10 +46,10 @@ const DATE=(P.get('d')||`${now.getDate()}/${now.getMonth()+1}/${now.getFullYear(
 const doc=document.getElementById('doc'),dg=doc.getContext('2d');
 const tpl=new Image();let K=1,sigCanvas=null;
 tpl.onload=()=>{if((new URLSearchParams(location.hash.slice(1)).get('doc')||'poa')!=='poa')return;doc.width=tpl.naturalWidth;doc.height=tpl.naturalHeight;K=doc.width/595.3;render()};tpl.src=TPL;
-function txt(t,cx,yb,size,align){if(!t)return;dg.save();dg.fillStyle='#0b1d4a';dg.font=`bold ${size*K}px Arial, sans-serif`;dg.direction='rtl';dg.textAlign=align||'center';dg.fillText(t,cx*K,yb*K);dg.restore()}
+function txt(t,cx,yb,size,align,maxw){if(!t)return;dg.save();dg.fillStyle='#0b1d4a';dg.font=`bold ${size*K}px Arial, sans-serif`;dg.direction='rtl';dg.textAlign=align||'center';if(maxw)dg.fillText(t,cx*K,yb*K,maxw*K);else dg.fillText(t,cx*K,yb*K);dg.restore()}
 function renderPoa(){dg.drawImage(tpl,0,0);
- txt(NAME,518,86,10.5,'right');           // name line
- txt(ID,355,86,10.5,'center');            // ID line
+ txt(NAME,518,86,10.5,'right',118);       // name line (shrinks to fit)
+ txt(ID,355,86,10.5,'center',74);         // ID line (shrinks to fit)
  txt(DATE[0],351,608,10.5);txt(DATE[1],280,608,10.5);txt(DATE[2],224,608,10.5); // date
  const ph=document.getElementById('phone').value.trim(); if(ph){dg.save();dg.direction='ltr';dg.fillStyle='#0b1d4a';dg.font=`bold ${10.5*K}px Arial`;dg.textAlign='center';dg.fillText(ph,400*K,636*K);dg.restore()}
  if(sigCanvas){const bx=112,bw=136,by=611,bh=29;const k=Math.min(bw*K/sigCanvas.width,bh*K/sigCanvas.height);const w=sigCanvas.width*k,h=sigCanvas.height*k;dg.drawImage(sigCanvas,bx*K+(bw*K-w)/2,by*K+(bh*K-h),w,h)}}

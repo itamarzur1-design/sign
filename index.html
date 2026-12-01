@@ -47,7 +47,21 @@ const doc=document.getElementById('doc'),dg=doc.getContext('2d');
 const tpl=new Image();let K=1,sigCanvas=null;
 tpl.onload=()=>{if((new URLSearchParams(location.hash.slice(1)).get('doc')||'poa')!=='poa')return;doc.width=tpl.naturalWidth;doc.height=tpl.naturalHeight;K=doc.width/595.3;render()};tpl.src=TPL;
 function txt(t,cx,yb,size,align,maxw){if(!t)return;dg.save();dg.fillStyle='#0b1d4a';dg.font=`bold ${size*K}px Arial, sans-serif`;dg.direction='rtl';dg.textAlign=align||'center';if(maxw)dg.fillText(t,cx*K,yb*K,maxw*K);else dg.fillText(t,cx*K,yb*K);dg.restore()}
+// att= custom attorney list (replaces the fixed list in the template image), e.g. att=איתמר צור ו/או יוסי מלצר
+// non-numeric ID (passport): hide the template's "ת.ז." label; if the ID text doesn't name its type, label it "דרכון"
+function idLabel(){if(!ID||/^[0-9]+$/.test(ID))return;const k=K/2.0846631950277175;dg.save();dg.fillStyle='#fff';dg.fillRect(797*k,160*k,(835-797)*k,(183-160)*k);
+ if(!/^(דרכון|ת\.ז|תעודת|רישיון|passport)/i.test(ID)){dg.fillStyle='#000';dg.direction='rtl';dg.textAlign='right';dg.font=`${10*K}px Arial, sans-serif`;dg.fillText('דרכון',833*k,181*k)}
+ dg.restore()}
+function attOverride(){const A=new URLSearchParams(location.hash.slice(1)).get('att');if(!A)return;
+ const k=K/2.0846631950277175; dg.save();dg.fillStyle='#fff';
+ dg.fillRect(150*k,162*k,(463-150)*k,(187-162)*k);   // line 1: list part
+ dg.fillRect(150*k,187*k,(1096-150)*k,(213-187)*k);  // line 2: whole line
+ dg.fillStyle='#000';dg.direction='rtl';dg.textAlign='right';dg.font=`${10*K}px Arial, sans-serif`;
+ dg.fillText(A,459*k,181*k,(459-150)*k);
+ dg.fillText('או מי ממשרדו להיות בא כחי, בעניין:',1086*k,206*k);
+ dg.restore()}
 function renderPoa(){dg.drawImage(tpl,0,0);
+ attOverride(); idLabel();
  txt(NAME,518,86,10.5,'right',118);       // name line (shrinks to fit)
  txt(ID,355,86,10.5,'center',74);         // ID line (shrinks to fit)
  txt(DATE[0],351,608,10.5);txt(DATE[1],280,608,10.5);txt(DATE[2],224,608,10.5); // date

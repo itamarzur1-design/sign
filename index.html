@@ -114,10 +114,10 @@ function spec(){
  }
  return A;
 }
-const PW=1240,PH=1754,MR=1240-125,ML=125,FS=30,LH=50;
+const PW=1240,PH=1754,MR=1240-125,ML=125;let FS=30,LH=50;
 let SIGBOX=null,LSIG=null;
 function wrap(ctx,text,maxW){const words=text.split(' ');const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
-function renderText(){
+function renderText1(){
  doc.width=PW;doc.height=PH;const c=dg;c.fillStyle='#fff';c.fillRect(0,0,PW,PH);c.fillStyle='#000';c.direction='rtl';c.textBaseline='alphabetic';
  const F=(b,sz)=>`${b?'bold ':''}${sz||FS}px "David Libre", David, "Times New Roman", serif`;
  let y=150;const num={n:0};
@@ -136,7 +136,10 @@ function renderText(){
    y+=b.t==='sig'&&NAME&&!b.date?LH*2:LH*1.4;}
  }
  if(sigCanvas&&SIGBOX){const k=Math.min(SIGBOX.w/sigCanvas.width,SIGBOX.h/sigCanvas.height);const w=sigCanvas.width*k,h=sigCanvas.height*k;c.drawImage(sigCanvas,SIGBOX.x+(SIGBOX.w-w)/2,SIGBOX.y+(SIGBOX.h-h),w,h)}
+ return y;
 }
+// Fit everything (incl. the lawyer signature line) on one page: shrink text until it fits
+function renderText(){FS=30;LH=50;let y=renderText1(),g=0;while(y>PH-60&&g<15){FS*=0.95;LH*=0.95;y=renderText1();g++}}
 function render(){if(DOCT==='poa'){if(tpl.complete&&tpl.naturalWidth)renderPoa()}else renderText()}
 if(DOCT!=='poa'){document.getElementById('h1').textContent=TITLES[DOCT]+' לחתימה – עו"ד איתמר צור';document.title=TITLES[DOCT]+' לחתימה';document.getElementById('sub').textContent='مستند للتوقيع – المحامي إيتمار تسور · Document for signature';document.getElementById('phone').hidden=true;document.getElementById('phlab').hidden=true;
  (document.fonts?document.fonts.load('30px "David Libre"').then(()=>document.fonts.load('bold 30px "David Libre"')):Promise.resolve()).then(render,render);}

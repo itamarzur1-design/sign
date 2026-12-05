@@ -76,7 +76,7 @@ const NM=NAME||'____________________';
 const IDTXT=ID?(/^[0-9]+$/.test(ID)?'ת.ז. '+ID:ID):'______________';
 const XTRA=[1,2,3,4,5,6,7,8].map(k=>P.get('x'+k)).filter(Boolean);
 const LANG=P.get('lang');
-const TITLES={poa:'ייפוי כוח',trib:'תצהיר לבית הדין לעררים',pet:'תצהיר לעתירה מנהלית',gen:'תצהיר',med:'ויתור על סודיות רפואית'};
+const TITLES={poa:'ייפוי כוח',trib:'תצהיר לבית הדין לעררים',pet:'תצהיר לעתירה מנהלית',gen:'תצהיר',med:'ויתור על סודיות רפואית',free:(P.get('dn')||P.get('t')||'מסמך')};
 function affIntro(){return `אני הח"מ, ${NM}, ${IDTXT}, לאחר שהוזהרתי כי עליי לומר את האמת וכי ${g('אהיה צפוי','אהיה צפויה')} לעונשים הקבועים בחוק אם לא אעשה כן, ${g('מצהיר','מצהירה')} בזאת בכתב כדלקמן:`}
 function affAtt(){return `אני הח"מ, עו"ד איתמר צור, מ"ר 55863, מאשר בזאת כי ביום ${DSTR} ${g('הופיע','הופיעה')} בפניי ${g('מר','גב\'')} ${NM}, ${g('אשר זוהה','אשר זוהתה')} באמצעות ${IDTXT}`+(LANG?`, ולאחר שתוכן התצהיר הוסבר ${g('לו','לה')} בשפה ${LANG}, ${g('שאותה הוא מבין','שאותה היא מבינה')}, ו${g('אישר','אישרה')} כי ${g('הבין','הבינה')} את תוכנו`:'')+`, ולאחר ש${g('הזהרתיו','הזהרתיה')} כי ${g('עליו','עליה')} לומר את האמת וכי ${g('יהיה צפוי','תהיה צפויה')} לעונשים הקבועים בחוק אם לא ${g('יעשה','תעשה')} כן, ${g('אישר','אישרה')} את נכונות ${g('הצהרתו','הצהרתה')} דלעיל ו${g('חתם','חתמה')} עליה בפניי.`}
 function spec(){
@@ -111,6 +111,16 @@ function spec(){
   A.push({t:'sig',label:'חתימה',date:true});
   A.push({t:'att',title:false,s:`אני הח"מ, עו"ד איתמר צור, מאשר ש${g('מר','גב\'')} ${NM}, ${IDTXT}, ${g('נתן','נתנה')} את ${g('הסכמתו','הסכמתה')} שלעיל ו${g('אישר','אישרה')} אותה בחתימת${g('ו','ה')}.`});
   A.push({t:'lsig',label:'חתימה וחותמת',date:true});
+ } else if(DOCT==='free'){
+  // free document (e.g. כתב ערבות): all text comes from the link — hd1..hd3 header lines, t title, x1..x8 numbered paragraphs,
+  // dt details title + k1..k8 detail lines, sl signer label, at attorney approval text (date + lawyer signature line follow)
+  [1,2,3].map(k=>P.get('hd'+k)).filter(Boolean).forEach((s,i)=>A.push({t:'hd',s,u:i===0}));
+  if(P.get('t'))A.push({t:'title',s:P.get('t')});
+  XTRA.forEach(t=>A.push({t:'n',s:t}));
+  const K8=[1,2,3,4,5,6,7,8].map(k=>P.get('k'+k)).filter(Boolean);
+  if(P.get('dt')||K8.length)A.push({t:'sec',s:P.get('dt')||''},...K8.map(s=>({t:'kv',s})));
+  A.push({t:'sig',label:P.get('sl')||'חתימה'});
+  if(P.get('at')){A.push({t:'att',title:false,head:'אישור עו"ד',s:P.get('at')});A.push({t:'lsig',label:'איתמר צור, עו"ד',date:true,ldate:true})}
  }
  return A;
 }
@@ -122,15 +132,18 @@ function renderText1(){
  const F=(b,sz)=>`${b?'bold ':''}${sz||FS}px "David Libre", David, "Times New Roman", serif`;
  let y=150;const num={n:0};
  for(const b of spec()){
-  if(b.t==='title'){c.font=F(true,40);c.textAlign='center';c.fillText(b.s,PW/2,y);const w=c.measureText(b.s).width;c.fillRect(PW/2-w/2,y+8,w,2.5);y+=LH*1.8;}
+  if(b.t==='hd'){c.font=F(true);c.textAlign='right';c.fillText(b.s,MR,y);if(b.u){const w=c.measureText(b.s).width;c.fillRect(MR-w,y+7,w,2)}y+=LH;continue}
+  if(b.t==='sec'){y+=LH*0.3;if(b.s){c.font=F(true);c.textAlign='center';c.fillText(b.s,PW/2,y);const w=c.measureText(b.s).width;c.fillRect(PW/2-w/2,y+7,w,2)}y+=LH*1.1;continue}
+  if(b.t==='kv'){c.font=F(false);c.textAlign='right';c.fillText(b.s,MR-60,y);y+=LH;continue}
+  if(b.t==='title'){if(y>150)y+=LH*0.6;c.font=F(true,40);c.textAlign='center';c.fillText(b.s,PW/2,y);const w=c.measureText(b.s).width;c.fillRect(PW/2-w/2,y+8,w,2.5);y+=LH*1.8;}
   else if(b.t==='p'||b.t==='att'){
-   if(b.t==='att'){y+=LH*0.6;if(b.title!==false){c.font=F(true,32);c.textAlign='center';c.fillText('אישור',PW/2,y);y+=LH*1.1}}
+   if(b.t==='att'){y+=LH*0.6;if(b.title!==false||b.head){c.font=F(true,32);c.textAlign='center';const hh=b.head||'אישור';c.fillText(hh,PW/2,y);if(b.head){const w=c.measureText(hh).width;c.fillRect(PW/2-w/2,y+8,w,2.5)}y+=LH*1.1}}
    c.font=F(false);c.textAlign='right';for(const l of wrap(c,b.s,MR-ML)){c.fillText(l,MR,y);y+=LH}y+=LH*0.5;}
   else if(b.t==='n'){num.n++;c.font=F(false);c.textAlign='right';c.fillText(num.n+'.',MR,y);const ls=wrap(c,b.s,MR-ML-60);for(const l of ls){c.fillText(l,MR-60,y);y+=LH}y+=LH*0.4;}
   else if(b.t==='sig'||b.t==='lsig'){
    y+=LH*1.6;c.fillRect(ML,y,320,2);c.font=F(false,26);c.textAlign='center';c.fillText(b.label,ML+160,y+36);
    if(b.t==='sig'&&NAME&&!b.date){c.fillText(NAME,ML+160,y+70)}
-   if(b.date){c.fillRect(MR-260,y,260,2);c.fillText('תאריך',MR-130,y+36);if(b.t==='sig'){c.font=F(true,28);c.fillText(DSTR,MR-130,y-12)}}
+   if(b.date){c.fillRect(MR-260,y,260,2);c.fillText('תאריך',MR-130,y+36);if(b.t==='sig'||b.ldate){c.font=F(true,28);c.fillText(DSTR,MR-130,y-12)}}
    if(b.t==='sig')SIGBOX={x:ML,y:y-80,w:320,h:76};
    if(b.t==='lsig')LSIG={x:(ML+160)*72/150,y:y*72/150};
    y+=b.t==='sig'&&NAME&&!b.date?LH*2:LH*1.4;}

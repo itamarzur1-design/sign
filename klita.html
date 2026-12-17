@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>שאלון – עו"ד איתמר צור</title>
+<style>
+:root{--bg:#f4f6f9;--fg:#18202c;--muted:#5b6576;--card:#fff;--line:#d3d9e2;--accent:#1f5fd1;--ok:#17703f;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 Arial,"Noto Sans Hebrew",system-ui,sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:22px 16px 50px}form{display:grid;gap:14px}
+h1{font-size:1.3rem;margin:0}.l{color:var(--muted);font-size:.92rem;margin:4px 0 16px}
+label{display:grid;gap:5px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+label.bad{border-color:var(--bad)}label i{font-style:normal;color:var(--bad)}label small{font-weight:400;color:var(--muted)}
+input,textarea{font:inherit;font-weight:400;padding:11px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff;color:var(--fg)}
+button,a.b{font:inherit;font-weight:700;padding:15px;border-radius:10px;border:0;background:var(--accent);color:#fff;width:100%;text-align:center;text-decoration:none;display:block;cursor:pointer}button:disabled{opacity:.6}
+#msg{font-weight:700;min-height:1.5em;margin-top:10px}.ok{color:var(--ok)}.er{color:var(--bad)}
+</style></head><body><div class="wrap"><h1 id="h"></h1><p class="l" id="s"></p><form id="f" novalidate></form><div id="msg" role="status"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const ENDPOINT='https://script.google.com/macros/s/AKfycby0SzL5zTvFSPq0uaaZoqPs7kZmqNCm_vXjrwMfdN4spf_jeXubJysey_aNBmhvQFe0fw/exec';
+const P=new URLSearchParams(location.hash.slice(1)),EN=P.get('l')==='en',K=['asylum','status','weapon','crime'].includes(P.get('k'))?P.get('k'):'crime',i=EN?1:0,$=x=>document.getElementById(x);
+document.documentElement.lang=EN?'en':'he';document.documentElement.dir=EN?'ltr':'rtl';
+// [key, hebrew, english, type, required]
+const F={name:['name','שם מלא (כמו בתעודה)','Full name (as on your ID / passport)','text',1],idn:['idn','תעודת זהות או דרכון','ID or passport number','text',1],exp:['exp','תוקף הדרכון','Passport expiry date','date',1],dob:['dob','תאריך לידה','Date of birth','date',1],nat:['nat','אזרחות','Nationality','text',1],
+phone:['phone','הטלפון האישי שלך','Your own phone number','tel',1],email:['email','כתובת המייל האישית שלך','Your own personal email','email',1],addr:['addr','כתובת מגורים מלאה (רחוב, מספר, עיר)','Full home address in Israel (street, number, city)','text',1],entry:['entry','תאריך כניסה לישראל','Date of entry to Israel','date',1],via:['via','מאיפה ואיך נכנסת לישראל','Where and how you entered Israel','text',1],visa:['visa','סוג האשרה האחרונה ותוקפה','Last visa type and expiry','text',0],
+spouse:['spouse','שם ותעודת זהות של בן/בת הזוג או המזמין','Name and ID of your spouse / sponsor','text',0],work:['work','מקום העבודה והתפקיד','Employer and position','text',1],caseNo:['caseNo','מספר התיק, אם ידוע','Case number, if known','text',0],next:['next','תאריך הדיון או החקירה הקרובים','Date of the next hearing or questioning','date',0],note:['note','משהו נוסף שחשוב לדעת','Anything else we should know','area',0],
+files:['files','צילום מסמכים','Photos of documents','file',1]};
+const SETS={asylum:['name','idn','exp','dob','nat','phone','email','addr','entry','via','visa','note','files'],status:['name','idn','dob','nat','phone','email','addr','entry','visa','spouse','note','files'],weapon:['name','idn','dob','phone','email','addr','work','note','files'],crime:['name','idn','dob','phone','email','addr','caseNo','next','note','files']};
+const FH={asylum:['דרכון, אשרת כניסה וכל מסמך אחר','Passport, entry visa and any other document'],status:['דרכון, אשרות ומכתבים מרשות האוכלוסין','Passport, visas and letters from the Population Authority'],weapon:['ת.ז. וספח, אישור שירות, מכתב מהמעסיק, הצהרת בריאות','ID with appendix, service certificate, employer letter, health declaration'],crime:['ת.ז. וכל מסמך מבית המשפט או מהמשטרה','ID and any court or police document']}[K];
+const TT={asylum:['בקשת מקלט','Asylum application'],status:['מעמד / אשרות','Status / visas'],weapon:['רישיון כלי ירייה','Firearm licence'],crime:['תיק פלילי','Criminal case']}[K];
+$('h').textContent=(EN?'Details for Adv. Itamar Zur – ':'פרטים לעו"ד איתמר צור – ')+TT[i];$('s').textContent=EN?'Fields marked * are required. Your answers go only to the lawyer\'s office.':'שדות עם * הם חובה. התשובות מגיעות רק למשרד עורך הדין.';
+const f=$('f');for(const k of SETS[K]){const[id,he,en,ty,req]=F[k];const l=document.createElement('label');l.id='l_'+id;const sp=document.createElement('span');sp.textContent=EN?en:he;if(req){const s=document.createElement('i');s.textContent=' *';sp.append(s)}l.append(sp);
+ const e=document.createElement(ty==='area'?'textarea':'input');if(ty!=='area')e.type=ty;e.id=id;if(ty==='file'){e.accept='image/*';e.multiple=true;const h=document.createElement('small');h.textContent=FH[i]+(EN?' (up to 8 photos)':' (עד 8 תמונות)');l.append(h)}if(ty==='tel'||ty==='email')e.dir='ltr';l.append(e);f.append(l)}
+if(P.get('n'))$('name').value=P.get('n').slice(0,100);
+const bt=document.createElement('button');bt.textContent=EN?'Send to the lawyer':'שליחה לעורך הדין';f.append(bt);
+const bad=(id,m)=>{$('l_'+id).classList.add('bad');$('msg').className='er';$('msg').textContent=m;$(id).focus();return false};
+function check(){document.querySelectorAll('label.bad').forEach(x=>x.classList.remove('bad'));
+ for(const k of SETS[K]){const[id,he,en,ty,req]=F[k],e=$(id);if(req&&(ty==='file'?!e.files.length:!e.value.trim()))return bad(id,(EN?'Missing: ':'חסר: ')+(EN?en:he))}
+ const m=$('email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return bad('email',EN?'The email address is not valid':'כתובת המייל לא תקינה');
+ if(/law-zur\.|itamar\.?zur1@/i.test(m))return bad('email',EN?'Please write your own email, not the lawyer\'s':'צריך מייל אישי שלך, לא של עורך הדין');
+ if($('phone').value.replace(/\D/g,'').length<9)return bad('phone',EN?'The phone number is not complete':'מספר הטלפון לא מלא');
+ if($('files').files.length>8)return bad('files',EN?'Up to 8 photos':'עד 8 תמונות');return true}
+function wrap(x,s,m){const o=[];for(const p of String(s).split('\n')){let c='';for(const w of p.split(' ')){const t=c?c+' '+w:w;if(x.measureText(t).width>m&&c){o.push(c);c=w}else c=t}o.push(c)}return o}
+async function build(){const p=new jspdf.jsPDF({unit:'pt',format:'a4'});let c,x,y;const page=()=>{c=document.createElement('canvas');c.width=1240;c.height=1754;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.fillStyle='#000';x.direction='rtl';x.textAlign='right';y=140};
+ let first=true;const flush=()=>{if(!first)p.addPage();first=false;p.addImage(c.toDataURL('image/jpeg',.85),'JPEG',0,0,595.28,841.89)};
+ page();x.font='bold 44px Arial';x.fillText('שאלון קליטה – '+TT[0],1120,y);y+=60;x.font='26px Arial';x.fillText('מולא בטלפון ב-'+new Date().toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'})+' · לקוח מס\' '+(P.get('c')||'—').slice(0,10),1120,y);y+=70;
+ for(const k of SETS[K]){const[id,he,,ty]=F[k];if(ty==='file')continue;let v=$(id).value.trim()||'—';if(ty==='date'&&v!=='—')v=v.split('-').reverse().join('.');x.font='30px Arial';const ls=wrap(x,v,980);if(y+50+ls.length*44>1680){flush();page()}x.font='bold 28px Arial';x.fillText(he+':',1120,y);y+=44;x.font='30px Arial';for(const l of ls){if(y>1690){flush();page();x.font='30px Arial'}x.fillText(l,1100,y);y+=44}y+=18}flush();
+ for(const fl of $('files').files){const im=await new Promise((r,j)=>{const m=new Image();m.onload=()=>r(m);m.onerror=j;m.src=URL.createObjectURL(fl)});const s=Math.min(1,1500/Math.max(im.width,im.height)),q=document.createElement('canvas');q.width=im.width*s;q.height=im.height*s;q.getContext('2d').drawImage(im,0,0,q.width,q.height);const z=Math.min(555/q.width,800/q.height);p.addPage();p.addImage(q.toDataURL('image/jpeg',.72),'JPEG',(595-q.width*z)/2,20,q.width*z,q.height*z);URL.revokeObjectURL(im.src)}
+ p.setProperties({title:'שאלון קליטה - '+$('name').value,keywords:'klita:'+K+':'+(P.get('c')||'')});return p}
+f.onsubmit=async e=>{e.preventDefault();if(!check())return;const m=$('msg');bt.disabled=true;m.className='';m.textContent=EN?'Sending…':'שולח…';let p;
+ try{p=await build()}catch(err){bt.disabled=false;m.className='er';m.textContent=EN?'One of the photos could not be read. Please choose JPG or PNG photos.':'אחת התמונות לא נקראה. נא לבחור תמונות JPG או PNG.';return}
+ try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({doc:'שאלון קליטה',name:$('name').value.trim(),id:$('idn').value.trim(),phone:$('phone').value.trim(),pdf:p.output('datauristring').split(',')[1]})});const j=await r.json();if(j&&j.ok){m.className='ok';m.textContent=EN?'✓ Sent to the lawyer. Thank you.':'✓ נשלח לעורך הדין. תודה.';return}}catch(err){}
+ bt.disabled=false;m.className='er';m.textContent=EN?'Sending failed. The file was saved on your phone – please send it to the lawyer on WhatsApp: 050-7246247':'השליחה לא הצליחה. הקובץ נשמר בטלפון – נא לשלוח אותו לעורך הדין בוואטסאפ: 050-7246247';p.save('klita.pdf')};
+</script></body></html>

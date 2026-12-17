@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>זימון – עו"ד איתמר צור</title>
+<style>
+:root{--bg:#f4f6f9;--fg:#18202c;--muted:#5b6576;--card:#fff;--line:#d3d9e2;--accent:#1f5fd1;--ok:#17703f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 Arial,"Noto Sans Hebrew","Noto Sans Arabic",system-ui,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px}
+h1{font-size:1.3rem;margin:0}.big{font-size:1.6rem;font-weight:700}.l{color:var(--muted);font-size:.9rem}
+a,button{font:inherit;font-weight:700;padding:14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--fg);text-align:center;text-decoration:none;width:100%;display:block;cursor:pointer}
+.main{background:var(--accent);border-color:var(--accent);color:#fff}.main:disabled{opacity:.6}
+#msg{font-weight:700;min-height:1.5em}.ok{color:var(--ok)}
+</style></head><body><div class="wrap">
+<div><h1 id="hi"></h1><div class="l" id="from"></div></div>
+<div class="card"><div class="big" id="what"></div><div><div class="l" id="ld"></div><div class="big" id="date"></div></div><div><div class="l" id="lt"></div><div class="big" id="time" dir="ltr" style="text-align:start"></div></div><div><div class="l" id="lp"></div><div id="place"></div></div><div id="bw"><div class="l" id="lb"></div><div id="bring"></div></div></div>
+<button class="main" id="ok" type="button"></button><div id="msg" role="status"></div>
+<a id="map" target="_blank" rel="noopener"></a><a id="cal" target="_blank" rel="noopener"></a><a id="call" href="tel:+972507246247"></a>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const ENDPOINT='https://script.google.com/macros/s/AKfycby0SzL5zTvFSPq0uaaZoqPs7kZmqNCm_vXjrwMfdN4spf_jeXubJysey_aNBmhvQFe0fw/exec';
+const P=new URLSearchParams(location.hash.slice(1)),g=k=>(P.get(k)||'').slice(0,300),$=i=>document.getElementById(i);
+const L=['he','ar','ru','en'].includes(g('l'))?g('l'):'he';
+const T={
+he:{hi:'שלום',from:'זימון ממשרד עו"ד איתמר צור',ld:'תאריך',lt:'שעה',lp:'מקום',lb:'מה להביא',ok:'קיבלתי ואגיע',map:'ניווט למקום',cal:'הוספה ליומן',call:'טלפון לעורך הדין',send:'שולח…',done:'האישור נשלח לעורך הדין. להתראות!',wa:'לאשר בוואטסאפ',fail:'השליחה לא הצליחה. אפשר לאשר בוואטסאפ:',wam:'קיבלתי את הזימון ואגיע',k:{court:'דיון בבית המשפט',mem:'בדיקת התאמה לעבודות שירות',gov:'תור ברשות האוכלוסין',office:'פגישה במשרד'}},
+ar:{hi:'مرحبا',from:'استدعاء من مكتب المحامي إيتمار تسور',ld:'التاريخ',lt:'الساعة',lp:'المكان',lb:'ماذا يجب إحضاره',ok:'استلمت وسأحضر',map:'الوصول إلى المكان',cal:'إضافة إلى التقويم',call:'اتصال بالمحامي',send:'جاري الإرسال…',done:'تم إرسال التأكيد للمحامي',wa:'تأكيد عبر واتساب',fail:'لم ينجح الإرسال. يمكن التأكيد عبر واتساب:',wam:'استلمت الاستدعاء وسأحضر',k:{court:'جلسة في المحكمة',mem:'فحص ملاءمة لأعمال الخدمة',gov:'موعد في سلطة السكان والهجرة',office:'لقاء في المكتب'}},
+ru:{hi:'Здравствуйте',from:'Уведомление от адвоката Итамара Цура',ld:'Дата',lt:'Время',lp:'Место',lb:'Взять с собой',ok:'Получил(а), приду',map:'Маршрут',cal:'Добавить в календарь',call:'Позвонить адвокату',send:'Отправка…',done:'Подтверждение отправлено адвокату',wa:'Подтвердить в WhatsApp',fail:'Отправить не удалось. Можно подтвердить в WhatsApp:',wam:'Я получил(а) уведомление и приду',k:{court:'Заседание в суде',mem:'Проверка пригодности к общественным работам',gov:'Приём в Управлении населения и иммиграции',office:'Встреча в офисе'}},
+en:{hi:'Hello',from:'Notice from the office of Adv. Itamar Zur',ld:'Date',lt:'Time',lp:'Place',lb:'Please bring',ok:'I received this and will attend',map:'Directions',cal:'Add to calendar',call:'Call the lawyer',send:'Sending…',done:'Your confirmation was sent to the lawyer',wa:'Confirm on WhatsApp',fail:'Sending failed. You can confirm on WhatsApp:',wam:'I received the notice and will attend',k:{court:'Court hearing',mem:'Suitability interview for community service work',gov:'Appointment at the Population and Immigration Authority',office:'Meeting at the office'}}}[L];
+document.documentElement.lang=L;document.documentElement.dir=(L==='he'||L==='ar')?'rtl':'ltr';
+const d=/^\d{4}-\d\d-\d\d$/.test(g('d'))?g('d'):'',t=/^\d\d:\d\d$/.test(g('t'))?g('t'):'',dm=d.split('-').reverse().join('.');
+const day=d?new Date(d+'T12:00:00').toLocaleDateString({he:'he-IL',ar:'ar',ru:'ru-RU',en:'en-GB'}[L],{weekday:'long'}):'';
+const what=T.k[g('k')]||T.k.court;
+$('hi').textContent=T.hi+' '+g('n');$('from').textContent=T.from;$('what').textContent=what;$('ld').textContent=T.ld;$('lt').textContent=T.lt;$('lp').textContent=T.lp;$('lb').textContent=T.lb;
+$('date').textContent=day+' '+dm;$('time').textContent=t||'—';$('place').textContent=g('p');$('bring').textContent=g('b');$('bw').hidden=!g('b');
+$('ok').textContent=T.ok;$('map').textContent=T.map;$('cal').textContent=T.cal;$('call').textContent=T.call;
+$('map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g('p').split(', כב')[0]);
+if(d&&t){const s=d.replace(/-/g,'')+'T'+t.replace(':','')+'00',h=String(Math.min(23,+t.slice(0,2)+1)).padStart(2,'0'),e=d.replace(/-/g,'')+'T'+h+t.slice(3)+'00';
+ $('cal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:what,dates:s+'/'+e,ctz:'Asia/Jerusalem',location:g('p'),details:g('b')})}else $('cal').hidden=true;
+const wa='https://wa.me/972507246247?text='+encodeURIComponent(T.wam+' – '+g('n')+' – '+dm+' '+t);
+function pdf(){const c=document.createElement('canvas');c.width=1240;c.height=1754;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.fillStyle='#000';x.direction='rtl';x.textAlign='right';let y=170;
+ const line=(s,b)=>{x.font=(b?'bold 44px':'32px')+' Arial';for(const w of wrap(x,s,1000)){x.fillText(w,1120,y);y+=b?70:54}};
+ line('אישור קבלת זימון',1);y+=20;line('שם: '+g('n'));line('סוג: '+(({court:'דיון בבית המשפט',mem:'בדיקת התאמה לעבודות שירות',gov:'תור ברשות האוכלוסין',office:'פגישה במשרד'})[g('k')]||''));line('מועד: '+dm+' '+t);line('מקום: '+g('p'));if(g('b'))line('להביא: '+g('b'));y+=20;
+ line('הלקוח לחץ בטלפון "קיבלתי ואגיע" ב-'+new Date().toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}));line('שפת ההודעה: '+({he:'עברית',ar:'ערבית',ru:'רוסית',en:'אנגלית'})[L]);line('מזהה ביומן: '+g('h'));
+ const p=new jspdf.jsPDF({unit:'pt',format:'a4'});p.addImage(c.toDataURL('image/jpeg',.85),'JPEG',0,0,595.28,841.89);p.setProperties({title:'אישור זימון - '+g('n'),keywords:'zimun:'+g('h')});return p.output('datauristring').split(',')[1]}
+function wrap(x,s,m){const o=[];let c='';for(const w of s.split(' ')){const t=c?c+' '+w:w;if(x.measureText(t).width>m&&c){o.push(c);c=w}else c=t}if(c)o.push(c);return o}
+$('ok').onclick=async()=>{const b=$('ok'),m=$('msg');b.disabled=true;m.className='';m.textContent=T.send;
+ try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({doc:'אישור זימון',name:g('n'),id:g('h'),phone:'',pdf:pdf()})});const j=await r.json();if(j&&j.ok){m.className='ok';m.textContent='✓ '+T.done;return}}catch(e){}
+ b.disabled=false;m.textContent=T.fail;if(!$('waB')){const a=document.createElement('a');a.id='waB';a.href=wa;a.target='_blank';a.rel='noopener';a.textContent=T.wa;m.after(a)}};
+</script></body></html>

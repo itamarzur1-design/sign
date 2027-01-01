@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>חבילת מסמכים לחתימה – עו"ד איתמר צור</title>
+<style>
+:root{--bg:#f4f6f9;--fg:#18202c;--muted:#5b6576;--card:#fff;--line:#d3d9e2;--accent:#1f5fd1;--ok:#17703f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Arial,"Noto Sans Hebrew","Noto Sans Arabic","Noto Sans Ethiopic",system-ui,sans-serif;font-size:16px;line-height:1.5}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+.top h1{font-size:1.1rem;margin:0 0 2px}
+.sub{color:var(--muted);font-size:.9rem}
+.steps{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.st{flex:1 1 0;min-width:70px;font-size:.78rem;text-align:center;padding:6px 4px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted)}
+.st.cur{border-color:var(--accent);color:var(--accent);font-weight:700}
+.st.done{border-color:var(--ok);background:#e8f5ee;color:var(--ok);font-weight:700}
+.wrap{max-width:720px;margin:0 auto;padding:0 0 30px}
+iframe{display:block;width:100%;border:0;min-height:70vh;background:var(--bg)}
+.bar{position:sticky;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;gap:10px;align-items:center}
+.bar .msg{font-size:.9rem}
+.bar .msg{flex:1;font-weight:700}
+.ok{color:var(--ok)}
+button{font:inherit;font-weight:700;padding:13px 16px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff}
+button[disabled]{opacity:.45}
+.end{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:24px 14px;padding:22px;text-align:center}
+.end h2{color:var(--ok);margin:0 0 8px}
+.err{background:#fff3f3;border:1px solid #e3b4b4;border-radius:10px;margin:24px 14px;padding:16px}
+</style></head><body>
+<div class="top">
+  <h1 id="h1"></h1>
+  <div class="sub" id="sub"></div>
+  <div class="steps" id="steps"></div>
+</div>
+<div class="wrap" id="main"></div>
+<div class="bar" id="bar" hidden><div class="msg" id="msg" role="status"></div><button id="next" type="button" disabled></button></div>
+<script>
+/* חבילת קליטה: קישור אחד שמוביל את הלקוח דרך כל המסמכים (ייפוי כוח, תצהיר, הסכם שכ"ט, שאלון קליטה).
+   כל שלב הוא אחד הדפים הקיימים באתר הזה; הוא נשלח לעורך הדין כמו קודם, והחבילה עוברת לשלב הבא כשהדף מאשר "נשלח".
+   כל הפרטים נמצאים בקישור אחרי "#" – שום פרט של לקוח לא נשמר באתר. */
+const P=new URLSearchParams(location.hash.slice(1));
+const L=['he','en','ti','ar'].includes(P.get('l'))?P.get('l'):'he';
+const T={
+ he:{h1:'מסמכים לחתימה – עו"ד איתמר צור',sub:n=>`${n?n+', ':''}יש כאן כמה מסמכים. בכל שלב: לקרוא, לחתום באצבע וללחוץ "שליחה לעורך הדין". אחרי השליחה עוברים לשלב הבא.`,step:(i,k)=>`שלב ${i} מתוך ${k}`,next:'לשלב הבא',wait:'אחרי החתימה – ללחוץ "שליחה לעורך הדין" בתחתית המסמך',sent:'✓ נשלח. אפשר לעבור לשלב הבא',endH:'כל המסמכים נשלחו ✓',endP:'תודה! עורך הדין קיבל את כל המסמכים. אין צורך לעשות דבר נוסף.',bad:'הקישור לא תקין. נא לבקש מעורך הדין קישור חדש.',last:'סיום'},
+ en:{h1:'Documents to sign – Adv. Itamar Zur',sub:n=>`${n?n+', ':''}there are several documents here. In each step: read, sign with your finger and press the send button ("שליחה לעורך הדין"). After sending, go on to the next step.`,step:(i,k)=>`Step ${i} of ${k}`,next:'Next step',wait:'After signing, press the send button at the bottom of the document',sent:'✓ Sent. You can go on to the next step',endH:'All documents were sent ✓',endP:'Thank you! The lawyer received all the documents. Nothing else is needed.',bad:'This link is not valid. Please ask the lawyer for a new link.',last:'Finish'},
+ ti:{h1:'ንፌርማ ዝኾኑ ሰነዳት – ጠበቓ ኢታማር ጹር',sub:n=>`${n?n+'፣ ':''}ኣብዚ ገለ ሰነዳት ኣለዉ። ኣብ ነፍሲ ወከፍ ደረጃ፡ ኣንብቡ፡ ብኣጻብዕ ፈርሙ፡ ናይ ምልኣኽ መጠወቒ ("שליחה לעורך הדין") ጠውቑ።`,step:(i,k)=>`ደረጃ ${i} ካብ ${k}`,next:'ናብ ዝቕጽል ደረጃ',wait:'ድሕሪ ምፍራም፡ ኣብ ታሕቲ ናይ ምልኣኽ መጠወቒ ጠውቑ',sent:'✓ ተላኢኹ። ናብ ዝቕጽል ደረጃ ክትሓልፉ ትኽእሉ',endH:'ኩሎም ሰነዳት ተላኢኾም ✓',endP:'የቐንየልና! ጠበቓ ኩሉ ሰነዳት ተቐቢሉ። ካልእ ዘድሊ የለን።',bad:'እዚ ሊንክ ቅኑዕ ኣይኮነን። ካብ ጠበቓ ሓድሽ ሊንክ ሕተቱ።',last:'ወድእ'},
+ ar:{h1:'مستندات للتوقيع – المحامي إيتمار تسور',sub:n=>`${n?n+'، ':''}هنا عدة مستندات. في كل مرحلة: اقرأ، وقّع بإصبعك واضغط "שליחה לעורך הדין". بعد الإرسال انتقل إلى المرحلة التالية.`,step:(i,k)=>`المرحلة ${i} من ${k}`,next:'المرحلة التالية',wait:'بعد التوقيع اضغط زر الإرسال أسفل المستند',sent:'✓ تم الإرسال. يمكنك الانتقال إلى المرحلة التالية',endH:'تم إرسال كل المستندات ✓',endP:'شكرا! المحامي استلم كل المستندات. لا حاجة لأي شيء آخر.',bad:'الرابط غير صالح. الرجاء طلب رابط جديد من المحامي.',last:'إنهاء'}
+}[L];
+const NAMES={poa:{he:'ייפוי כוח',en:'Power of attorney',ti:'ውክልና',ar:'توكيل'},trib:{he:'תצהיר',en:'Affidavit',ti:'ቃለ-መሓላ',ar:'تصريح مشفوع بالقسم'},pet:{he:'תצהיר',en:'Affidavit',ti:'ቃለ-መሓላ',ar:'تصريح مشفوع بالقسم'},gen:{he:'תצהיר',en:'Affidavit',ti:'ቃለ-መሓላ',ar:'تصريح مشفوع بالقسم'},med:{he:'ויתור סודיות',en:'Medical waiver',ti:'ሕክምናዊ ምስጢር',ar:'تنازل عن السرية'},heskem:{he:'הסכם שכר טרחה',en:'Fee agreement',ti:'ውዕል ክፍሊት',ar:'اتفاقية أتعاب'},klita:{he:'שאלון פרטים',en:'Details form',ti:'ሕቶታት',ar:'استمارة التفاصيل'}};
+const PAGES=['index.html','heskem.html','klita.html'];
+/* s1..s8 = "<page>#<params>" of the existing pages on this site only */
+const S=[1,2,3,4,5,6,7,8].map(k=>P.get('s'+k)).filter(Boolean).map(s=>{const i=s.indexOf('#');const pg=(i<0?s:s.slice(0,i))||'index.html',h=i<0?'':s.slice(i+1);
+  if(!PAGES.includes(pg)||/[\/\\:]/.test(pg))return null;const q=new URLSearchParams(h);
+  const kind=pg==='heskem.html'?'heskem':pg==='klita.html'?'klita':(q.get('doc')||'poa');return{pg,h,kind,done:false}});
+const $=x=>document.getElementById(x);
+$('h1').textContent=T.h1;$('sub').textContent=T.sub(P.get('n')||'');document.title=T.h1;
+let cur=0,fr=null,poll=null;
+function drawSteps(){$('steps').innerHTML=S.map((s,i)=>`<div class="st ${s.done?'done':i===cur?'cur':''}">${i+1}. ${(NAMES[s.kind]||NAMES.poa)[L]}</div>`).join('')}
+function show(i){cur=i;drawSteps();$('sub').hidden=i>0;clearInterval(poll);
+  if(i>=S.length){$('bar').hidden=true;$('main').innerHTML=`<div class="end"><h2>${T.endH}</h2><p>${T.endP}</p></div>`;window.scrollTo(0,0);return}
+  const s=S[i];$('main').innerHTML='';fr=document.createElement('iframe');fr.title=(NAMES[s.kind]||NAMES.poa)[L];
+  fr.src=s.pg+'#'+s.h;$('main').appendChild(fr);$('bar').hidden=false;
+  const nx=$('next');nx.disabled=!s.done;nx.textContent=i===S.length-1?T.last:T.next;
+  $('msg').className='msg'+(s.done?' ok':'');$('msg').textContent=(s.done?T.sent:T.step(i+1,S.length)+' · '+T.wait);
+  window.scrollTo(0,0);
+  poll=setInterval(()=>{try{const d=fr.contentDocument;if(!d||!d.body)return;
+    const h=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight);if(h&&Math.abs(fr.offsetHeight-h)>8)fr.style.height=h+'px';
+    const m=d.getElementById('msg');if(m&&m.classList.contains('ok')&&!s.done){s.done=true;drawSteps();nx.disabled=false;$('msg').className='msg ok';$('msg').textContent=T.sent}}catch(e){}},500)}
+$('next').onclick=()=>{if(S[cur]&&S[cur].done)show(cur+1)};
+if(!S.length||S.some(s=>!s)){$('main').innerHTML=`<div class="err">${T.bad}</div>`;$('steps').innerHTML=''}else show(0);
+</script>
+</body></html>

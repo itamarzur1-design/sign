@@ -29,7 +29,7 @@ button{font:inherit;font-weight:700;padding:13px 16px;border-radius:9px;border:1
 <div class="wrap">
   <div><h1 id="h1"></h1><div class="sub" id="sub"></div></div>
   <div id="pages"></div>
-  <div class="box" id="tr" hidden><h2>תרגום לסינהלה, שורה אחר שורה · සිංහල පරිවර්තනය</h2></div>
+  <div class="box" id="tr" hidden><h2>ייפוי כוח · බලය පැවරීමේ ලේඛනය</h2></div>
   <div class="box">
     <label for="pad">חתום כאן באצבע · මෙහි ඇඟිල්ලෙන් අත්සන් කරන්න · Sign here with your finger</label>
     <canvas id="pad"></canvas>
@@ -82,7 +82,7 @@ function render(){if(DOCT==='poa'){if(!(tpl.complete&&tpl.naturalWidth))return;p
  else if(DOCT==='trib'){S=1;let g=0;while(flow()>H-50&&g++<20)S*=.96}
  else{S=1;flow();const n0=pages.length;while(S>.88){S-=.03;flow();if(pages.length<n0)break}if(pages.length>=n0){S=1;flow()}pages.forEach((k,i)=>{const x=k.getContext('2d');x.font=he(0,24);x.direction='rtl';x.textAlign='center';x.fillStyle='#000';x.fillText(`עמוד ${i+1} מתוך ${pages.length}`,W/2,H-45)})}
  document.getElementById('pages').replaceChildren(...pages)}
-if(DOCT==='poa'){tpl.onload=render;tpl.src=TPL;const b=document.getElementById('tr');b.hidden=false;for(const[h,s]of TX.poa){const p=document.createElement('p'),q=document.createElement('p');p.textContent=h;q.textContent=s;q.className='si';q.lang='si';b.append(p,q)}}
+if(DOCT==='poa'){tpl.onload=render;tpl.src=TPL;const b=document.getElementById('tr');b.hidden=false;document.getElementById('pages').hidden=true;for(const[h,s]of TX.poa){const p=document.createElement('p'),q=document.createElement('p');p.textContent=h;q.textContent=s;q.className='si';q.lang='si';b.append(p,q)}}
 const pad=document.getElementById('pad'),pg=pad.getContext('2d');let drawing=false,last=null,dirty=false;
 function size(){const r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;pg.setTransform(d,0,0,d,0,0);pg.lineWidth=2.8;pg.lineCap='round';pg.lineJoin='round';pg.strokeStyle='#0b2a6b';dirty=false;sigCanvas=null;render()}
 const pt=e=>{const r=pad.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};

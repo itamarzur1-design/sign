@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;700&family=Noto+Sans+Ethiopic:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Serif:wght@400;700&display=swap">
+<title>מסמך לחתימה – עו"ד איתמר צור</title>
+<!-- מסמך אחד לחתימה בטלפון: כל סעיף בעברית ומתחתיו התרגום. אין בדף פרטי לקוחות או סכומים: הכל מגיע מהקישור אחרי #
+ l שפה he|en|am|ti|ar|ru · doc poa|trib|pet|gen|med|heskem · n שם · i ת.ז. או דרכון · g=f לאישה · d תאריך · lang השפה שבה הוסבר (למשל "הערבית")
+ a/at מי החליט · dd תאריך ההחלטה · f מספר תיק · enf=1 · r/rt המשיבים · s/st העניין · x1..x8 / y1..y8 עובדות ותרגומן
+ heskem: k arar|pet|crime|other · t שכ"ט · ag אגרה · p1 תשלום ראשון · pd תאריכו · d2 תאריך היתרה -->
+<style>
+:root{--bg:#f4f6f9;--fg:#18202c;--muted:#5b6576;--card:#fff;--line:#d3d9e2;--accent:#1f5fd1;--ok:#17703f;--tr:#123a8c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Arial,"Noto Sans Hebrew",system-ui,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(12px,env(safe-area-inset-right)) 36px max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.2rem;margin:0}.sub{color:var(--muted);font-size:.95rem}
+#paper{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px 16px;font:18px/1.55 "David Libre",David,serif;color:#000;overflow-wrap:anywhere}
+#paper>div{margin:0 0 14px;text-align:right}
+#paper .tr{color:var(--tr);display:block;text-align:right;font-family:"David Libre","Noto Sans Ethiopic","Noto Naskh Arabic","Noto Serif",serif}
+#paper .he{display:block}
+#paper .c,#paper .c .tr{text-align:center}#paper .b{font-weight:700}#paper .big{font-size:1.25em}
+#paper .u .he{text-decoration:underline;text-underline-offset:4px}
+#paper .num{display:grid;grid-template-columns:2em 1fr}#paper .l{padding-right:2em}
+#paper .sg{width:220px;max-width:70%;margin:10px auto 22px 0;text-align:center}#paper .sg .tr{text-align:center}
+#paper .sg .ln{height:74px;border-bottom:2px solid #000;display:flex;align-items:end;justify-content:center}#paper .sg img{max-width:100%;max-height:70px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+label{font-weight:700}input{font:inherit;padding:12px;border:1px solid var(--line);border-radius:8px;width:100%}
+#pad{width:100%;height:200px;background:#fff;border:2px dashed var(--accent);border-radius:8px;touch-action:none;display:block}
+button{font:inherit;font-weight:700;padding:13px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--fg);width:100%}
+.main{background:var(--accent);border-color:var(--accent);color:#fff}
+#msg{font-weight:700;min-height:1.5em}.ok{color:var(--ok)}.warn{color:#b3261e}[hidden]{display:none!important}
+</style></head><body>
+<div class="wrap">
+  <div><h1 id="h1"></h1><div class="sub" id="sub"></div></div>
+  <div id="paper"></div>
+  <div class="box">
+    <div id="phb" hidden><label for="phone" id="phl"></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr"></div>
+    <label for="pad" id="pdl"></label><canvas id="pad"></canvas>
+    <button id="clear" type="button"></button>
+    <div class="sub" id="poan" hidden></div>
+    <button id="send" class="main" type="button"></button>
+    <div id="msg" role="status"></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="doc-text.js?v=1"></script><script src="poa-tpl.js?v=1"></script>
+<script>
+const ENDPOINT='https://script.google.com/macros/s/AKfycby0SzL5zTvFSPq0uaaZoqPs7kZmqNCm_vXjrwMfdN4spf_jeXubJysey_aNBmhvQFe0fw/exec';
+const P=new URLSearchParams(location.hash.slice(1)),$=x=>document.getElementById(x),q=k=>(P.get(k)||'').trim(),pick=(v,a)=>a.includes(v)?v:a[0];
+const L=pick(q('l'),['he','en','am','ti','ar','ru']),DOCT=pick(q('doc'),['poa','trib','pet','gen','med','heskem']),T=TR[L],RT=L==='ar'?'rtl':'ltr',BL='______________';
+const now=new Date(),z=x=>String(x).padStart(2,'0'),D=q('d')||`${z(now.getDate())}.${z(now.getMonth()+1)}.${now.getFullYear()}`;
+const RAW=q('i').replace(/^(דרכון|ת\.?ז\.?)\s*(מס'|מספר)?\s*/,''),ISR=/^[0-9]+$/.test(q('i'))||/^ת\.?ז/.test(q('i')),nn=k=>Math.round(+q(k)||0);
+const X=[],XT=[];for(let k=1;k<9;k++)if(q('x'+k)){X.push(q('x'+k));XT.push(q('y'+k)||q('x'+k))}
+const V={N:q('n')||BL,ID:RAW?(ISR?'ת.ז. ':'דרכון ')+RAW:BL,IDT:RAW&&T?T.id(RAW,ISR):BL,g:(m,f)=>q('g')==='f'?f:m,D,K:DOCT,HK:pick(q('k'),['other','arar','pet','crime']),
+ A:q('a'),At:q('at')||q('a'),DD:q('dd'),F:q('f'),enf:q('enf')==='1',R:q('r')||BL,Rt:q('rt')||q('r')||BL,S:q('s')||BL,St:q('st')||q('s')||BL,X,Xt:XT,LG:L==='he'?'':q('lang'),ATT:'',
+ T:nn('t'),AG:nn('ag'),P1:nn('p1'),PD:q('pd')||D,D2:q('d2')||BL,m:x=>x.toLocaleString('en-US')};
+V.P2=V.P1>0&&V.P1<V.T?V.T-V.P1:0;
+const KEY=['trib','pet','gen'].includes(DOCT)?'aff':DOCT,A=HE[KEY](V),B=T?T[KEY](V):null;
+const NAME=q('n'),TITLES={poa:'ייפוי כוח',trib:'תצהיר לבית הדין לעררים',pet:'תצהיר לעתירה מנהלית',gen:'תצהיר',med:'ויתור על סודיות רפואית',heskem:'הסכם שכר טרחה'},TT=TITLES[DOCT];
+const U=T?T.ui:{},HU={ph:'מספר טלפון (לא חובה)',sign:'לחתום כאן באצבע',clr:'ניקוי',send:'שליחה לעורך הדין',poa:'החתימה נכנסת לטופס ייפוי הכוח בעברית, באותו נוסח.',first:'צריך לחתום קודם',ing:'שולח…',ok:'נשלח לעורך הדין ✓',sh:'אם הקובץ נשלח לעורך הדין בוואטסאפ – הכול בסדר. אם לא – ללחוץ שוב על שליחה',no:'המסמך עוד לא נשלח. ללחוץ שוב על שליחה',man:'השליחה לא הצליחה. הקובץ נשמר בטלפון – נא לשלוח אותו לעורך הדין בוואטסאפ: 050-7246247'};
+const two=(e,k)=>{e.textContent='';const a=document.createElement('span');a.textContent=HU[k];a.style.display='block';e.append(a);if(T){const b=document.createElement('span');b.textContent=U[k];b.lang=L;b.dir='auto';b.style.display='block';e.append(b)}};
+$('h1').textContent=TT+' לחתימה – עו"ד איתמר צור';document.title=TT+' לחתימה';
+if(T){$('sub').lang=L;$('sub').textContent=B[0]+' – '+U.s}
+two($('pdl'),'sign');two($('clear'),'clr');two($('send'),'send');
+if(DOCT==='poa'){$('phb').hidden=false;two($('phl'),'ph');if(T){$('poan').hidden=false;two($('poan'),'poa')}}
+
+/* ---- על המסך: כל סעיף, ומתחתיו התרגום ---- */
+function screen(){const p=$('paper');p.textContent='';let n=0,l=0;
+ const mk=(c,he,tr,mark)=>{const d=document.createElement('div');d.className=c;let box=d;if(mark!==undefined){const m=document.createElement('span');m.textContent=mark;box=document.createElement('div');d.append(m,box)}
+  const a=document.createElement('span');a.className='he';a.textContent=he;box.append(a);if(tr){const t=document.createElement('span');t.className='tr';t.lang=L;t.dir=RT;t.textContent=tr;box.append(t)}p.append(d);return d};
+ const sg=(he,tr,sub,own)=>{const d=document.createElement('div');d.className='sg';const ln=document.createElement('div');ln.className='ln';if(own)ln.id=own;d.append(ln);for(const[x,c]of[[he,'he'],[tr,'tr'],[sub,'he']])if(x){const s=document.createElement('span');s.className=c;if(c==='tr'){s.lang=L;s.dir=RT}s.textContent=x;d.append(s)}p.append(d)};
+ A.forEach((b,i)=>{const k=b[0],t=B&&B[i];
+  if(k==='ttl')mk('c b big u',b[1],t);else if(k==='hc')mk('c b',b[1],t);
+  else if(k==='pty')mk('',b[1]+' '+b[2]+', '+b[3].join(' ')+' '+b[4],t);
+  else if(k==='h'||k==='h1'){if(k==='h1')n=0;mk('b u',b[1],t)}
+  else if(k==='p')mk('',b[1],t);else if(k==='m')mk('num',b[2],t,b[1]);
+  else if(k==='n'){l=0;mk('num',b[1],t,++n+'.')}else if(k==='l')mk('num l',b[1],t,'אבגדהוז'[l++]+'.');
+  else if(k==='sig')sg(b[1],t,DOCT==='med'?b[2]:NAME,'sgc');
+  else if(k==='lsig')sg(b[1],t);
+  else if(k==='sig2'){sg(b[1],t,D,'sgc');sg('איתמר צור, עו"ד',T&&U.law)}})}
+
+/* ---- הקובץ שנשלח: אותו תוכן על דפי A4. ייפוי הכוח – הטופס של המשרד, עמוד אחד ---- */
+const W=1240,H=1754,R=1115,LX=125,BOT=1640;let pages=[],c,y,S=1,ONE=true,sigCanvas=null,LS=null;
+const hf=(b,s=30)=>`${b?'bold ':''}${s*S}px "David Libre", David, serif`,tf=(b,s=30)=>`${b?'bold ':''}${s*S*(L==='ti'||L==='am'?.88:L==='ru'?.85:1)}px "David Libre", "Noto Sans Ethiopic", "Noto Naskh Arabic", "Noto Serif", serif`;
+function np(){const k=document.createElement('canvas');k.width=W;k.height=H;pages.push(k);c=k.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#000';y=130}
+function wr(t,f,w){c.font=f;const o=[];let u='';for(const x of t.split(' ')){const v=u?u+' '+x:x;if(c.measureText(v).width>w&&u){o.push(u);u=x}else u=v}if(u)o.push(u);return o}
+function put(ls,f,x,lh,dir='rtl',al='right'){for(const s of ls){c.font=f;c.direction=dir;c.textAlign=al;c.fillText(s,x,y);y+=lh}}
+function ul(t,f,x,al){c.font=f;c.direction='rtl';c.textAlign=al;c.fillText(t,x,y);const w=c.measureText(t).width;c.fillRect(al==='center'?x-w/2:x-w,y+8,w,2)}
+const need=h=>{if(!ONE&&y+h>BOT)np()};
+function drawSig(x,yy,w,h){if(!sigCanvas)return;const g=Math.min(w/sigCanvas.width,h/sigCanvas.height),a=sigCanvas.width*g,e=sigCanvas.height*g;c.drawImage(sigCanvas,x+(w-a)/2,yy+h-e,a,e)}
+function flow(){pages=[];np();let n=0,l=0;const h=42*S;
+ const para=(he,tr,x,mark,mx,bo)=>{const w=x-LX,a=wr(he,hf(bo),w),b=tr?wr(tr,tf(bo),w):[];need((a.length+b.length)*h);if(mark){const yy=y;put([mark],hf(),mx,0);y=yy}put(a,hf(bo),x,h);if(b.length){y+=2;put(b,tf(bo),x,h,RT)}y+=16*S};
+ A.forEach((b,i)=>{const k=b[0],t=B&&B[i];
+  if(k==='ttl'){ul(b[1],hf(1,40),W/2,'center');y+=58*S;if(t)put([t],tf(1,32),W/2,50*S,RT,'center');y+=26*S}
+  else if(k==='hc'){need(160*S);y+=14*S;ul(b[1],hf(1,32),W/2,'center');y+=46*S;if(t)put([t],tf(1),W/2,48*S,RT,'center');y+=6*S}
+  else if(k==='pty'){const yy=y;put([b[1]],hf(1),R,0);y=yy;put([b[2]],hf(1),R-110,h,/^[A-Za-z]/.test(b[2])?'ltr':'rtl');put(b[3],hf(),R-110,h);if(t)put(wr(t,tf(),R-110-LX),tf(),R-110,h,RT);put([b[4]],hf(),LX+220,h*1.4)}
+  else if(k==='h'||k==='h1'){if(k==='h1')n=0;need(240*S);y+=10*S;ul(b[1],hf(1),R,'right');y+=46*S;if(t)put(wr(t,tf(1),R-LX),tf(1),R,44*S,RT);y+=8*S}
+  else if(k==='p')para(b[1],t,R);else if(k==='n'){l=0;para(b[1],t,R-60,++n+'.',R)}else if(k==='l')para(b[1],t,R-125,'אבגדהוז'[l++]+'.',R-65);
+  else if(k==='sig'||k==='lsig'){need(260*S);y+=84*S;c.fillRect(LX,y,320,2);const x=LX+160;if(k==='sig')drawSig(LX,y-90,320,86);else LS={p:pages.length,x:x*72/150,y:y*72/150};
+   y+=36*S;put([b[1]],hf(0,27),x,36*S,'rtl','center');if(t)put([t],tf(0,26),x,36*S,RT,'center');const sb=k==='sig'?(DOCT==='med'?b[2]:NAME):'';if(sb)put([sb],hf(0,25),x,32*S,'rtl','center');y+=14*S}
+  else if(k==='sig2'){need(320);y+=160;c.fillRect(R-380,y,340,2);c.fillRect(LX+20,y,340,2);LS={p:pages.length,x:(LX+190)*72/150,y:y*72/150};drawSig(R-380,y-120,340,114);const yy=y;
+   const col=(x,a)=>{y=yy+40;for(const[s,f,d]of a)if(s)put([s],f,x,38,d,'center')};col(LX+190,[['איתמר צור, עו"ד',hf(1),'rtl'],[T&&U.law,tf(0,26),RT]]);col(R-210,[[b[1],hf(1),'rtl'],[t,tf(0,26),RT],[sigCanvas?D:'',hf(0,26),'ltr']])}});
+ return y}
+const tpl=new Image();tpl.src=TPL;
+function poa(){pages=[];np();const K=W/595.3,k=K/2.0846631950277175;c.drawImage(tpl,0,0,W,H);
+ if(RAW&&!ISR){c.fillStyle='#fff';c.fillRect(797*k,160*k,38*k,23*k);c.fillStyle='#000';c.direction='rtl';c.textAlign='right';c.font=`${10*K}px Arial, sans-serif`;c.fillText('דרכון',833*k,181*k)}
+ const t=(s,x,yb,al,mw)=>{c.fillStyle='#0b1d4a';c.font=`bold ${10.5*K}px Arial, sans-serif`;c.direction='rtl';c.textAlign=al;mw?c.fillText(s,x*K,yb*K,mw*K):c.fillText(s,x*K,yb*K)};
+ t(NAME,518,86,'right',118);t(RAW,351,86,'center',56);const d=D.split(/[./]/);t(String(+d[0]),351,608,'center');t(String(+d[1]),280,608,'center');t(d[2]||'',224,608,'center');
+ const ph=$('phone').value.trim();if(ph){c.direction='ltr';c.textAlign='center';c.font=`bold ${10.5*K}px Arial`;c.fillText(ph,400*K,636*K)}
+ drawSig(112*K,611*K,136*K,29*K);LS={p:1,x:110,y:697}}
+async function render(){try{const s=(B||[]).concat(A.flat(2).filter(x=>typeof x==='string')).join('').slice(0,400);await Promise.all(['','bold '].flatMap(b=>['David Libre','Noto Sans Ethiopic','Noto Naskh Arabic','Noto Serif'].map(f=>document.fonts.load(`${b}30px "${f}"`,s))))}catch(e){}
+ if(DOCT==='poa'){await tpl.decode();return poa()}
+ if(KEY!=='heskem'){ONE=true;S=1;while(flow()>H-50&&S>.68)S*=.97;if(y<=H-50)return;S=.9;ONE=false;flow()}
+ else{ONE=false;S=1;flow();const n0=pages.length;while(S>.86&&pages.length>=n0){S-=.03;flow()}if(pages.length>=n0){S=1;flow()}}
+ if(pages.length>1)pages.forEach((k,i)=>{const x=k.getContext('2d');x.font='24px "David Libre", David, serif';x.direction='rtl';x.textAlign='center';x.fillStyle='#000';x.fillText(`עמוד ${i+1} מתוך ${pages.length}`,W/2,H-45)})}
+
+const pad=$('pad'),pg=pad.getContext('2d');let drawing=false,last=null,dirty=false;
+function shown(){const e=$('sgc');if(!e)return;e.textContent='';if(sigCanvas){const i=new Image();i.alt='';i.src=sigCanvas.toDataURL();e.append(i)}}
+function size(){const r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;pg.setTransform(d,0,0,d,0,0);pg.lineWidth=2.8;pg.lineCap='round';pg.lineJoin='round';pg.strokeStyle='#0b2a6b';dirty=false;sigCanvas=null;shown()}
+const pt=e=>{const r=pad.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+pad.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;last=pt(e);pad.setPointerCapture(e.pointerId)});
+pad.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=pt(e);pg.beginPath();pg.moveTo(last.x,last.y);pg.lineTo(p.x,p.y);pg.stroke();last=p;dirty=true});
+['pointerup','pointercancel','pointerleave'].forEach(t=>pad.addEventListener(t,()=>{if(drawing){drawing=false;sigCanvas=trim();shown()}}));
+$('clear').onclick=size;
+function trim(){if(!dirty)return null;const w=pad.width,h=pad.height,d=pg.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+ for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<=x0)return null;const k=document.createElement('canvas');k.width=x1-x0+10;k.height=y1-y0+10;k.getContext('2d').drawImage(pad,x0-5,y0-5,k.width,k.height,0,0,k.width,k.height);return k}
+function build(){const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});pages.forEach((k,i)=>{if(i)pdf.addPage();pdf.addImage(k.toDataURL('image/jpeg',.85),'JPEG',0,0,595.28,841.89)});
+ pdf.setProperties({title:TT+(NAME?' - '+NAME:''),subject:'lsig:'+LS.x.toFixed(1)+','+LS.y.toFixed(1),keywords:'doc:'+DOCT+(pages.length>1||DOCT==='heskem'?';lsigpage:'+LS.p:'')});return pdf}
+const msg=$('msg'),bt=$('send'),say=(k,cl,st)=>{msg.className=cl||'';msg.dataset.st=st||'';two(msg,k)};
+bt.onclick=async()=>{if(!sigCanvas)return say('first','warn');bt.disabled=true;say('ing');
+ try{await render();const fname=TT+' חתום'+(NAME?' - '+NAME:'')+'.pdf',blob=build().output('blob'),file=new File([blob],fname,{type:'application/pdf'});
+ try{const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
+  const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({doc:TT,name:NAME,id:q('i'),phone:$('phone').value.trim(),pdf:b64})});
+  const j=await r.json();if(j&&j.ok)return say('ok','ok','sent')}catch(e){}
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname});return say('sh','warn','manual')}}catch(e){if(e&&e.name==='AbortError')return say('no','warn')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();say('man','warn','manual')}
+ catch(e){say('no','warn')}finally{bt.disabled=false}};
+screen();size();
+</script>
+</body></html>

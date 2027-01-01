@@ -50,7 +50,7 @@ const P=new URLSearchParams(location.hash.slice(1)),$=x=>document.getElementById
 const L=pick(q('l'),['he','en','am','ti','ar','ru']),DOCT=pick(q('doc'),['poa','trib','pet','gen','med','heskem']),T=TR[L],RT=L==='ar'?'rtl':'ltr',BL='______________';
 const now=new Date(),z=x=>String(x).padStart(2,'0'),D=q('d')||`${z(now.getDate())}.${z(now.getMonth()+1)}.${now.getFullYear()}`;
 const RAW=q('i').replace(/^(דרכון|ת\.?ז\.?)\s*(מס'|מספר)?\s*/,''),ISR=/^[0-9]+$/.test(q('i'))||/^ת\.?ז/.test(q('i')),nn=k=>Math.round(+q(k)||0);
-const X=[],XT=[];for(let k=1;k<9;k++)if(q('x'+k)){X.push(q('x'+k));XT.push(q('y'+k)||q('x'+k))}
+const X=[],XT=[];for(let k=1;k<9;k++)if(q('x'+k)){X.push(q('x'+k));XT.push(q('y'+k))}
 const V={N:q('n')||BL,ID:RAW?(ISR?'ת.ז. ':'דרכון ')+RAW:BL,IDT:RAW&&T?T.id(RAW,ISR):BL,g:(m,f)=>q('g')==='f'?f:m,D,K:DOCT,HK:pick(q('k'),['other','arar','pet','crime']),
  A:q('a'),At:q('at')||q('a'),DD:q('dd'),F:q('f'),enf:q('enf')==='1',R:q('r')||BL,Rt:q('rt')||q('r')||BL,S:q('s')||BL,St:q('st')||q('s')||BL,X,Xt:XT,LG:L==='he'?'':q('lang'),ATT:'',
  T:nn('t'),AG:nn('ag'),P1:nn('p1'),PD:q('pd')||D,D2:q('d2')||BL,m:x=>x.toLocaleString('en-US')};

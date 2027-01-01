@@ -54,6 +54,10 @@ const T={
 const NAMES={poa:{he:'ייפוי כוח',en:'Power of attorney',ti:'ውክልና',ar:'توكيل',ru:'Доверенность',am:'የውክልና ሥልጣን'},trib:{he:'תצהיר',en:'Affidavit',ti:'ቃለ-መሓላ',ar:'تصريح مشفوع بالقسم',ru:'Аффидевит',am:'ቃለ መሐላ'},pet:{he:'תצהיר',en:'Affidavit',ti:'ቃለ-መሓላ',ar:'تصريح مشفوع بالقسم',ru:'Аффидевит',am:'ቃለ መሐላ'},gen:{he:'תצהיר',en:'Affidavit',ti:'ቃለ-መሓላ',ar:'تصريح مشفوع بالقسم',ru:'Аффидевит',am:'ቃለ መሐላ'},med:{he:'ויתור סודיות',en:'Medical waiver',ti:'ሕክምናዊ ምስጢር',ar:'تنازل عن السرية',ru:'Отказ от врачебной тайны',am:'የሕክምና ምስጢር'},heskem:{he:'הסכם שכר טרחה',en:'Fee agreement',ti:'ውዕል ክፍሊት',ar:'اتفاقية أتعاب',ru:'Соглашение об оплате',am:'የክፍያ ስምምነት'},klita:{he:'שאלון פרטים',en:'Details form',ti:'ሕቶታት',ar:'استمارة التفاصيل',ru:'Анкета',am:'መጠይቅ'}};
 const PAGES=['doc.html','index.html','heskem.html','klita.html'];
 /* s1..s8 = "<page>#<params>" of the existing pages on this site only */
+/* קישור קצר: p = רשימת המסמכים (poa.trib.heskem.klita), וכל שאר הפרטים פעם אחת; kk = סוג השאלון */
+if(P.get('p')){const q0=new URLSearchParams(P);['p','kk'].forEach(k=>q0.delete(k));P.get('p').split('.').filter(x=>/^(poa|trib|pet|gen|med|heskem|klita)$/.test(x)).forEach((x,i)=>{
+  if(x==='klita')P.set('s'+(i+1),'klita.html#'+new URLSearchParams({k:P.get('kk')||'crime',l:L,n:P.get('n')||'',c:P.get('c')||''}));
+  else{const q=new URLSearchParams(q0);q.set('doc',x);P.set('s'+(i+1),'doc.html#'+q)}})}
 const S=[1,2,3,4,5,6,7,8].map(k=>P.get('s'+k)).filter(Boolean).map(s=>{const i=s.indexOf('#');const pg=(i<0?s:s.slice(0,i))||'index.html',h=i<0?'':s.slice(i+1);
   if(!PAGES.includes(pg)||/[\/\\:]/.test(pg))return null;const q=new URLSearchParams(h);
   const kind=pg==='heskem.html'?'heskem':pg==='klita.html'?'klita':(q.get('doc')||'poa');return{pg,h,kind,st:''}});

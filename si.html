@@ -24,6 +24,7 @@ button{font:inherit;font-weight:700;padding:13px 16px;border-radius:9px;border:1
 .main{background:var(--accent);border-color:var(--accent);color:#fff;flex:1}
 #msg{font-weight:700;min-height:1.5em}.ok{color:var(--ok)}
 [hidden]{display:none!important}
+.warn{color:#b3261e}
 </style></head><body>
 <div class="wrap">
   <div><h1 id="h1"></h1><div class="sub" id="sub"></div></div>
@@ -95,17 +96,17 @@ function trim(){if(!dirty)return null;const w=pad.width,h=pad.height,d=pg.getIma
 const msg=document.getElementById('msg');
 function build(){const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});pages.forEach((k,i)=>{if(i)pdf.addPage();pdf.addImage(k.toDataURL('image/jpeg',.85),'JPEG',0,0,595.28,841.89)});
  pdf.setProperties({title:TT[0]+' - '+NAME,subject:'lsig:'+LS.x.toFixed(1)+','+LS.y.toFixed(1),keywords:'doc:'+DOCT+(DOCT==='heskem'?';lsigpage:'+LS.p:'')});return pdf}
-document.getElementById('send').onclick=async()=>{msg.className='';
+document.getElementById('send').onclick=async()=>{msg.className='';msg.dataset.st='';
  if(!sigCanvas){msg.textContent='צריך לחתום קודם · පළමුව අත්සන් කරන්න · Please sign first';return}
  render();const fname=TT[0]+' חתום - '+NAME+'.pdf',blob=build().output('blob'),file=new File([blob],fname,{type:'application/pdf'});
  msg.textContent='שולח… · යවමින්… · Sending…';
  try{const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
   const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({doc:TT[0],name:NAME,id:ID,phone:'',pdf:b64})});
-  const j=await r.json();if(j&&j.ok){msg.className='ok';msg.textContent='נשלח לעורך הדין ✓ · නීතිඥයාට යවන ලදී ✓ · Sent to the lawyer ✓';return}}catch(e){}
+  const j=await r.json();if(j&&j.ok){msg.className='ok';msg.dataset.st='sent';msg.textContent='נשלח לעורך הדין ✓ · නීතිඥයාට යවන ලදී ✓ · Sent to the lawyer ✓';return}}catch(e){}
  msg.textContent='';
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname});msg.className='ok';msg.textContent='נשלח · යවන ලදී · Sent';return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname});msg.className='warn';msg.dataset.st='manual';msg.textContent='אם הקובץ נשלח לעורך הדין בוואטסאפ – הכול בסדר. אם לא – נא ללחוץ שוב על שליחה · If you sent the file to the lawyer on WhatsApp, all is well. If not, press Send again';return}}catch(e){if(e&&e.name==='AbortError'){msg.className='warn';msg.textContent='המסמך עוד לא נשלח. נא ללחוץ שוב על שליחה · Not sent yet. Please press Send again';return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
- msg.className='ok';msg.textContent='הקובץ נשמר בטלפון – שלח אותו בוואטסאפ · ගොනුව සුරකින ලදී – WhatsApp මගින් එවන්න · Saved – send it on WhatsApp'};
+ msg.className='warn';msg.dataset.st='manual';msg.textContent='השליחה לא הצליחה. הקובץ נשמר בטלפון – נא לשלוח אותו לעורך הדין בוואטסאפ: 050-7246247 · ගොනුව සුරකින ලදී – WhatsApp මගින් එවන්න · Not sent. The file was saved – please send it to the lawyer on WhatsApp'};
 size();
 if(document.fonts)Promise.all([['30px "David Libre"','אב'],['bold 30px "David Libre"','אב'],['26px "Noto Sans Sinhala"','අත්සන'],['bold 26px "Noto Sans Sinhala"','අත්සන']].map(a=>document.fonts.load(...a))).then(render,render);
 </script></body></html>
